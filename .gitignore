@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+models/*
+!models/.gitkeep
+
+input/*
+!input/.gitkeep
+
+output/*
+!output/.gitkeep
