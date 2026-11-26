@@ -71,3 +71,45 @@ Saved annotated image: output\street_annotated_20260115_142530.jpg
 The confidence threshold defaults to `0.5` and can be overridden from
 `0.0` to `1.0` with `--confidence`. Class colors are generated consistently
 from each model class index.
+
+## Train on the Kaggle car dataset
+
+The training workflow uses
+[Kaggle's car-object-detection dataset](https://www.kaggle.com/datasets/sshikamaru/car-object-detection).
+`train.py` downloads it with KaggleHub, converts its bounding-box CSV into
+YOLO labels, and splits the labeled training images into train and validation
+sets by temporal blocks. This reduces leakage between neighboring video
+frames. Images without boxes are retained as negative examples.
+
+Prepare the dataset without training:
+
+```powershell
+python train.py --prepare-only
+```
+
+Train YOLOv8n and evaluate the best checkpoint on the labeled validation set:
+
+```powershell
+python train.py --epochs 50 --imgsz 640 --batch 16
+```
+
+To select a GPU explicitly, for example:
+
+```powershell
+python train.py --epochs 50 --imgsz 640 --batch 16 --device 0
+```
+
+Training `results.csv` and graphs are written to `runs/car_object_detection/`;
+the final validation metrics and plots, including confusion matrices and
+precision/recall curves, are written to
+`runs/car_object_detection_validation/`. The trained checkpoint is
+`runs/car_object_detection/weights/best.pt`.
+Once that file exists, the regular image, video, and webcam commands
+automatically use it instead of the original YOLOv8n weights. `train.py` always
+starts training from the original YOLOv8n weights.
+
+The dataset's Kaggle `testing_images` split has no ground-truth labels, so it
+cannot produce precision, recall, mAP, or a confusion matrix. The workflow
+therefore reports metrics on a held-out validation split from the labeled
+training data, not on Kaggle's unlabeled test images. The generated dataset,
+training runs, and downloaded data are excluded from Git.
