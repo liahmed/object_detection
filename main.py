@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from config import CONFIDENCE_THRESHOLD, SUPPORTED_MODES
+from config import CONFIDENCE_THRESHOLD, MODEL_PATH, SUPPORTED_MODES
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -24,6 +24,14 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=CONFIDENCE_THRESHOLD,
         help=f"Minimum detection confidence (default: {CONFIDENCE_THRESHOLD}).",
+    )
+    parser.add_argument(
+        "--weights",
+        type=Path,
+        help=(
+            "Model weights file. For example, models\\yolov8n.pt forces the "
+            "pretrained COCO model instead of the automatically selected checkpoint."
+        ),
     )
     parser.add_argument(
         "--save",
@@ -57,7 +65,10 @@ def main() -> None:
 
     from src.detector import ObjectDetector
 
-    detector = ObjectDetector(confidence_threshold=args.confidence)
+    detector = ObjectDetector(
+        model_path=args.weights or MODEL_PATH,
+        confidence_threshold=args.confidence,
+    )
     if args.mode == "webcam":
         from src.webcam_processor import process_webcam
 

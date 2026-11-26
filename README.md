@@ -44,6 +44,7 @@ hardware performance; saved video is encoded at 30 FPS.
 
 ```powershell
 python main.py --mode image --input input\street.jpg --save
+python main.py --mode image --input input\images.jpg --weights models\yolov8n.pt --confidence 0.25 --save
 ```
 
 ### Video
@@ -71,6 +72,16 @@ Saved annotated image: output\street_annotated_20260115_142530.jpg
 The confidence threshold defaults to `0.5` and can be overridden from
 `0.0` to `1.0` with `--confidence`. Class colors are generated consistently
 from each model class index.
+
+By default, the application uses the trained car checkpoint when it exists,
+otherwise it uses `models/yolov8n.pt`. To explicitly use the original pretrained
+YOLOv8n model, pass its weights path:
+
+```powershell
+python main.py --mode image --input input\images.jpg --weights models\yolov8n.pt --confidence 0.25 --save
+```
+
+The same `--weights models\yolov8n.pt` option works with webcam and video modes.
 
 ## Train on the Kaggle car dataset
 
